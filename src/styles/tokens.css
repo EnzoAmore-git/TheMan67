@@ -1,0 +1,21 @@
+:root {
+  --ink: #171310;
+  --ink-soft: #211a16;
+  --paper: #f5eee4;
+  --white: #fff8ec;
+  --muted: #c9bcb0;
+  --muted-dark: #62554a;
+  --accent: #dbac7e;
+  --accent-hover: #f1c89e;
+  --rust: #804624;
+  --line: #f3dec237;
+  --line-dark: #55332342;
+  --body: "Manrope", Arial, sans-serif;
+  --display: "Cormorant Garamond", Georgia, serif;
+  --mono: Consolas, "Courier New", monospace;
+  --gutter: clamp(14px, 3.7vw, 62px);
+  --max: 1600px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 180ms;
+  --slow: 650ms;
+}
