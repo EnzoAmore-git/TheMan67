@@ -1,0 +1,120 @@
+name: Publish design preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the published landing build
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the existing Pages destination
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pages" > "$RUNNER_TEMP/pages.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          config = json.loads((Path(os.environ['RUNNER_TEMP']) / 'pages.json').read_text())
+          expected = 'https://enzoamore-git.github.io/TheMan67/'
+          actual = config.get('html_url', '')
+          if config.get('cname') or actual.rstrip('/').lower() != expected.rstrip('/').lower():
+              raise SystemExit('Pages points to a different domain. Preview deployment stopped: ' + actual)
+          print('Verified preview destination:', actual)
+          print('Current publishing mode:', config.get('build_type'), config.get('source'))
+          PY
+
+      - name: Prepare and check the preview artifact
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          import shutil
+          output = Path('_site')
+          output.mkdir()
+          for name in ['index.html', 'favicon.png', 'assets', 'src']:
+              source = Path(name)
+              if source.is_dir():
+                  shutil.copytree(source, output / name)
+              else:
+                  shutil.copy2(source, output / name)
+          entry = output / 'index.html'
+          html = entry.read_text(encoding='utf-8')
+          assert '<meta name="robots"' not in html, 'Review existing robots directive before replacing it'
+          html = html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, follow" />', 1)
+          html = html.replace('https://www.theman67.ru/assets/images/social-promo.jpg',
+                              'https://enzoamore-git.github.io/TheMan67/assets/images/social-promo.jpg')
+          html = html.replace('property="og:url" content="https://www.theman67.ru/"',
+                              'property="og:url" content="https://enzoamore-git.github.io/TheMan67/"')
+          assert 'rel="canonical" href="https://www.theman67.ru/"' in html
+          assert 'content="noindex, follow"' in html
+          entry.write_text(html, encoding='utf-8')
+          (output / 'robots.txt').write_text('User-agent: *\nAllow: /\n', encoding='utf-8')
+          class References(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key not in ('href', 'src') or not value:
+                          continue
+                      url = urlsplit(value)
+                      if url.scheme or url.netloc or not url.path:
+                          continue
+                      assert not url.path.startswith('/'), 'Root-relative URL breaks project Pages: ' + value
+                      assert (output / url.path).is_file(), 'Missing preview asset: ' + value
+          References().feed(html)
+          assert not any((output / name).exists() for name in ['archive', 'docs', 'tools', '.github'])
+          print('Preview artifact verified: runtime files only; noindex; relative asset URLs.')
+          PY
+
+      - name: Upload the preview artifact
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+
+      - name: Verify the public preview
+        env:
+          PREVIEW_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from urllib.request import urlopen
+          base = os.environ['PREVIEW_URL'].rstrip('/') + '/'
+          for attempt in range(8):
+              try:
+                  html = urlopen(base, timeout=20).read().decode('utf-8')
+                  assert 'content="noindex, follow"' in html, 'Updated preview has not reached the CDN yet'
+                  assert 'hero-promo-1536.webp' in html
+                  for asset in ['assets/site.css', 'src/scripts/main.js', 'src/scripts/booking.js', 'assets/images/hero-promo-640.webp']:
+                      with urlopen(base + asset, timeout=20) as response:
+                          assert response.status == 200
+                  print('LIVE:', base)
+                  break
+              except Exception:
+                  if attempt == 7:
+                      raise
+                  time.sleep(10)
+          PY
