@@ -51,10 +51,14 @@ jobs:
           from html.parser import HTMLParser
           from urllib.parse import urlsplit
           import shutil
-          output = Path('_site')
+          output = Path('dist')
           output.mkdir()
-          for name in ['index.html', 'favicon.png', 'assets', 'src']:
+          for name in ['index.html', 'favicon.png', 'light.css', 'light.js', 'viktoria-light.webp',
+                       'viktoria-master.webp', 'assets/fonts', 'assets/images/portfolio',
+                       'src/scripts/analytics.js', 'src/scripts/booking.js',
+                       'src/scripts/gallery.js', 'src/scripts/navigation.js']:
               source = Path(name)
+              (output / name).parent.mkdir(parents=True, exist_ok=True)
               if source.is_dir():
                   shutil.copytree(source, output / name)
               else:
@@ -63,8 +67,8 @@ jobs:
           html = entry.read_text(encoding='utf-8')
           assert '<meta name="robots"' not in html, 'Review existing robots directive before replacing it'
           html = html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, follow" />', 1)
-          html = html.replace('https://www.theman67.ru/assets/images/social-promo.jpg',
-                              'https://enzoamore-git.github.io/TheMan67/assets/images/social-promo.jpg')
+          html = html.replace('https://www.theman67.ru/assets/images/portfolio/work-3.webp',
+                              'https://enzoamore-git.github.io/TheMan67/assets/images/portfolio/work-3.webp')
           html = html.replace('property="og:url" content="https://www.theman67.ru/"',
                               'property="og:url" content="https://enzoamore-git.github.io/TheMan67/"')
           assert 'rel="canonical" href="https://www.theman67.ru/"' in html
@@ -89,7 +93,7 @@ jobs:
       - name: Upload the preview artifact
         uses: actions/upload-pages-artifact@v5.0.0
         with:
-          path: _site
+          path: dist
 
       - name: Publish to GitHub Pages
         id: deployment
@@ -107,8 +111,8 @@ jobs:
               try:
                   html = urlopen(base, timeout=20).read().decode('utf-8')
                   assert 'content="noindex, follow"' in html, 'Updated preview has not reached the CDN yet'
-                  assert 'hero-promo-1536.webp' in html
-                  for asset in ['assets/site.css', 'src/scripts/main.js', 'src/scripts/booking.js', 'assets/images/hero-promo-640.webp']:
+                  assert 'viktoria-master.webp' in html and 'footer-shape' in html
+                  for asset in ['light.css', 'light.js', 'src/scripts/booking.js', 'viktoria-light.webp', 'viktoria-master.webp']:
                       with urlopen(base + asset, timeout=20) as response:
                           assert response.status == 200
                   print('LIVE:', base)

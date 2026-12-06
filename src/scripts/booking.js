@@ -1,6 +1,7 @@
-export function initBooking() {
+export function initBooking(copy = {}) {
   const dialog = document.querySelector("#booking");
   if (!dialog?.showModal) return;
+  const heading = document.querySelector("#booking-title");
   const summary = dialog.querySelector("[data-booking-service]");
   const description = dialog.querySelector("[data-booking-description]");
   const channels = dialog.querySelector("[data-booking-channels]");
@@ -48,6 +49,8 @@ export function initBooking() {
         return;
       event.preventDefault();
       opener = link;
+      const question = link.dataset.booking === "question";
+      if (heading) heading.textContent = question ? "Задать вопрос" : "Записаться";
       const service = link.querySelector(".service-name")?.textContent.trim();
       const price = link.querySelector(".service-price")?.textContent.trim();
       const telegramUrl = new URL(telegram.href);
@@ -59,9 +62,11 @@ export function initBooking() {
       destinations[0].href = telegramUrl.href;
       summary.hidden = !service;
       summary.textContent = service ? `${service} · ${price}` : "";
-      description.textContent = service
-        ? "Услуга и цена добавлены в сообщение Telegram. В MAX или по телефону назови их мастеру. Дождись подтверждения времени."
-        : "Выбери мессенджер или позвони. Время визита подтвердит Виктория.";
+      description.textContent = question
+        ? (copy.question ?? "Можно написать в мессенджер или позвонить.")
+        : service
+        ? (copy.selected ?? "Услуга и цена добавлены в сообщение Telegram. В MAX или по телефону назови их мастеру. Дождись подтверждения времени.")
+        : (copy.general ?? "Выбери мессенджер или позвони. Время визита подтвердит Виктория.");
       dialog.showModal();
       document.body.classList.add("locked");
     });
