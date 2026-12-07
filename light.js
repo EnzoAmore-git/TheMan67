@@ -17,70 +17,113 @@ const storyFrame = story.querySelector(".about-photo-frame");
 const storyControls = story.querySelector(".about-photo-controls");
 const pictureAfter = story.querySelector(".about-image-next");
 const photoButtons = [...story.querySelectorAll("[data-photo]")];
+const masterStory = document.querySelector("[data-master-story]");
+const masterFrame = masterStory.querySelector(".master-photo-media");
+const masterNext = masterStory.querySelector(".photo-wipe-next");
+const header = document.querySelector(".site-header");
 const heroBooking = document.querySelector("[data-hero-booking]");
 const mobileBooking = document.querySelector(".mobile-booking");
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+const pendingReveals = new Set(document.querySelectorAll("[data-scroll-reveal]"));
+let revealsInitialized = false;
 
 pictureAfter.hidden = false;
 storyControls.hidden = false;
 let manualPhoto = null;
 let frame = 0;
+const photoStories = [
+  { figure: story, media: storyFrame, second: pictureAfter },
+  { figure: masterStory, media: masterFrame, second: masterNext },
+];
 
-function showPhoto(progress) {
-  story.style.setProperty("--split", `${100 - progress * 100}%`);
-  const selected = progress >= .5 ? 1 : 0;
+function syncAboutButtons(secondShown) {
   for (const [index, button] of photoButtons.entries()) {
-    const pressed = String(index === selected);
+    const pressed = String(index === Number(secondShown));
     if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
   }
 }
 
-function updateStory() {
-  frame = 0;
-  if (manualPhoto !== null || reduceMotion.matches) {
-    story.removeAttribute("data-scroll-active");
-    story.style.removeProperty("--photo-depth");
-    showPhoto(manualPhoto ?? 0);
-    return;
+function updateReveals(visibleTop, visibleBottom) {
+  for (const block of pendingReveals) {
+    const { top, bottom, height } = block.getBoundingClientRect();
+    const visiblePixels = Math.min(bottom, visibleBottom) - Math.max(top, visibleTop);
+    const threshold = Math.min(48, height / 3, (visibleBottom - visibleTop) / 4);
+
+    if (reduceMotion.matches || bottom <= visibleTop || (!revealsInitialized && visiblePixels > 0)) {
+      block.removeAttribute("data-scroll-reveal");
+    } else if (visiblePixels > 0 && visiblePixels >= threshold) {
+      block.dataset.scrollReveal = "shown";
+    } else {
+      if (!revealsInitialized) block.dataset.scrollReveal = "pending";
+      continue;
+    }
+
+    pendingReveals.delete(block);
   }
-  const { top } = storyFrame.getBoundingClientRect();
-  const height = window.innerHeight;
-  const progress = Math.max(0, Math.min(1, (height * .85 - top) / (height * .48)));
-  story.setAttribute("data-scroll-active", "");
-  story.style.setProperty("--photo-depth", `${progress * 24 - 12}px`);
-  showPhoto(progress);
+  revealsInitialized = true;
 }
 
-function queueStory() {
-  if (!frame) frame = requestAnimationFrame(updateStory);
+function updateScrollEffects() {
+  frame = 0;
+  const viewportTop = window.visualViewport?.offsetTop ?? 0;
+  const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+  const visibleTop = Math.max(viewportTop, header.getBoundingClientRect().bottom);
+  const bookingBounds = mobileBooking.getBoundingClientRect();
+  const visibleBottom = Math.min(viewportTop + viewportHeight, bookingBounds.height ? bookingBounds.top : Infinity);
+  const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+
+  for (const { figure, media, second } of photoStories) {
+    const bounds = media.getBoundingClientRect();
+    const visiblePixels = Math.max(0, Math.min(bounds.bottom, visibleBottom) - Math.max(bounds.top, visibleTop));
+    const requiredPixels = .8 * Math.min(bounds.height, visibleHeight);
+    const alreadyShown = figure.hasAttribute("data-show-second");
+    const manualSelection = figure === story ? manualPhoto : null;
+    const showSecond = second.complete && second.naturalWidth > 0 && (
+      manualSelection !== null
+        ? manualSelection === 1
+        : visiblePixels > 0 && (alreadyShown || visiblePixels >= requiredPixels)
+    );
+    figure.toggleAttribute("data-show-second", showSecond);
+    if (figure === story) syncAboutButtons(showSecond);
+  }
+
+  if (visibleHeight > 0 && pendingReveals.size) updateReveals(visibleTop, visibleBottom);
+}
+
+function queueScrollEffects() {
+  if (!frame) frame = requestAnimationFrame(updateScrollEffects);
 }
 
 for (const button of photoButtons) {
   button.addEventListener("click", () => {
     manualPhoto = Number(button.dataset.photo);
-    queueStory();
+    queueScrollEffects();
   });
 }
-addEventListener("scroll", () => {
-  if (!reduceMotion.matches) queueStory();
-}, { passive: true });
-addEventListener("resize", queueStory);
-reduceMotion.addEventListener("change", queueStory);
-queueStory();
+addEventListener("scroll", queueScrollEffects, { passive: true });
+addEventListener("resize", queueScrollEffects);
+window.visualViewport?.addEventListener("resize", queueScrollEffects);
+window.visualViewport?.addEventListener("scroll", queueScrollEffects, { passive: true });
+reduceMotion.addEventListener("change", queueScrollEffects);
+document.addEventListener("focusin", (event) => {
+  const block = event.target.closest("[data-scroll-reveal]");
+  if (!block) return;
+  block.removeAttribute("data-scroll-reveal");
+  pendingReveals.delete(block);
+});
+for (const { second } of photoStories) second.addEventListener("load", queueScrollEffects);
+queueScrollEffects();
 
 function resetPortrait() {
   hero.style.removeProperty("--hero-x");
-  hero.style.removeProperty("--hero-y");
 }
 
 hero.addEventListener("pointermove", (event) => {
   if (reduceMotion.matches || !finePointer.matches || event.pointerType === "touch") return;
-  const { left, top, width, height } = hero.getBoundingClientRect();
+  const { left, width } = hero.getBoundingClientRect();
   const x = (event.clientX - left) / width - .5;
-  const y = (event.clientY - top) / height - .5;
-  hero.style.setProperty("--hero-x", `${x * 34}px`);
-  hero.style.setProperty("--hero-y", `${y * 30}px`);
+  hero.style.setProperty("--hero-x", `${x * 18}px`);
 }, { passive: true });
 hero.addEventListener("pointerleave", resetPortrait);
 reduceMotion.addEventListener("change", resetPortrait);
@@ -109,6 +152,7 @@ document.addEventListener("keydown", (event) => {
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(([entry]) => {
     mobileBooking.hidden = entry.isIntersecting || entry.boundingClientRect.bottom > (entry.rootBounds?.top ?? 58);
+    queueScrollEffects();
   }, { rootMargin: "-58px 0px 0px" });
   observer.observe(heroBooking);
 

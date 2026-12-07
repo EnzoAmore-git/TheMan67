@@ -55,7 +55,7 @@ jobs:
           output = Path('dist')
           output.mkdir()
           for name in ['index.html', 'favicon.png', 'light.css', 'light.js', 'viktoria-light.webp',
-                       'viktoria-master.webp', 'assets/fonts', 'assets/images/portfolio',
+                       'viktoria-master.webp', 'viktoria-master-second.webp', 'assets/fonts', 'assets/images/portfolio',
                        'src/scripts/analytics.js', 'src/scripts/booking.js',
                        'src/scripts/gallery.js', 'src/scripts/navigation.js']:
               source = Path(name)
@@ -130,8 +130,8 @@ jobs:
               try:
                   html = urlopen(base, timeout=20).read().decode('utf-8')
                   assert 'content="noindex, follow"' in html, 'Updated preview has not reached the CDN yet'
-                  assert 'viktoria-master.webp' in html and 'footer-shape' in html
-                  for asset in ['light.css', 'light.js', 'src/scripts/booking.js', 'viktoria-light.webp', 'viktoria-master.webp']:
+                  assert 'data-scroll-reveal' in html and 'viktoria-master-second.webp' in html
+                  for asset in ['light.css', 'light.js', 'src/scripts/booking.js', 'viktoria-light.webp', 'viktoria-master.webp', 'viktoria-master-second.webp']:
                       with urlopen(base + asset, timeout=20) as response:
                           assert response.status == 200
                   print('LIVE:', base)

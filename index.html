@@ -115,7 +115,9 @@
       <section class="wrap hero" id="hero" aria-labelledby="hero-title">
         <h1 id="hero-title">Мужские стрижки<br class="desktop-break"> в Смоленске</h1>
         <figure class="hero-visual" data-hero-frame>
-          <img class="hero-portrait" src="./viktoria-light.webp" alt="Портрет мастера TheMan67" width="1086" height="1448" fetchpriority="high">
+          <div class="hero-portrait-stage">
+            <img class="hero-portrait" src="./viktoria-light.webp" alt="Портрет мастера TheMan67" width="1086" height="1448" fetchpriority="high">
+          </div>
           <figcaption class="hero-caption"><strong>Виктория Середина</strong><span>Барбер и основатель TheMan67</span></figcaption>
         </figure>
         <div class="hero-details">
@@ -128,11 +130,11 @@
       </section>
 
       <section class="about" id="about" aria-labelledby="about-title">
-        <div class="wrap split">
+        <div class="wrap split" data-scroll-reveal>
           <figure class="about-photo offset-frame" data-photo-story>
             <div class="about-photo-frame" id="about-photos">
               <img class="about-image" src="./assets/images/portfolio/work-3.webp" alt="Короткая мужская стрижка с плавным переходом" width="480" height="640" loading="lazy" decoding="async">
-              <img class="about-image about-image-next" src="./assets/images/portfolio/work-4.webp" alt="Мужская стрижка и оформленная борода" width="480" height="640" loading="lazy" decoding="async" hidden>
+              <img class="about-image about-image-next" src="./assets/images/portfolio/work-4.webp" alt="Мужская стрижка и оформленная борода" width="480" height="640" decoding="async" hidden>
               <span class="about-photo-rule" aria-hidden="true"></span>
             </div>
             <figcaption class="about-photo-controls" hidden>
@@ -159,15 +161,15 @@
         <path class="shape-field" d="M288-90H820V504C711 474 631 432 583 358C524 269 575 210 508 147C450 92 366 97 319 38C295 8 284-35 288-90Z"/>
         <path class="shape-ribbon" d="M492-42C504 50 636 53 643 155C649 245 621 304 716 382L831 459"/>
       </svg>
-      <h2 id="services-title">Услуги и цены</h2>
-      <ul class="service-list" data-scroll-accent>
+      <h2 id="services-title" data-scroll-reveal>Услуги и цены</h2>
+      <ul class="service-list" data-scroll-accent data-scroll-reveal>
         <li id="muzhskaya-strizhka"><a class="service-row" href="#contact"><div><h3 class="service-name">Мужская стрижка</h3><p class="service-description">Стрижка и укладка. Длину и форму обсудим перед началом.</p></div><strong class="service-price">1 500 ₽</strong><span class="service-book" aria-hidden="true"><span class="calendar-icon"></span></span></a></li>
         <li id="oformlenie-borody"><a class="service-row" href="#contact"><div><h3 class="service-name">Оформление бороды</h3><p class="service-description">Стрижка бороды, контур и укладка с маслом.</p></div><strong class="service-price">800 ₽</strong><span class="service-book" aria-hidden="true"><span class="calendar-icon"></span></span></a></li>
         <li id="detskaya-strizhka"><a class="service-row" href="#contact"><div><h3 class="service-name">Детская стрижка</h3><p class="service-description">Стрижка для мальчиков. При записи укажите возраст ребёнка.</p></div><strong class="service-price">1 000 ₽</strong><span class="service-book" aria-hidden="true"><span class="calendar-icon"></span></span></a></li>
         <li id="tonirovanie-borody"><a class="service-row" href="#contact"><div><h3 class="service-name">Тонирование бороды</h3><p class="service-description">Окрашивание бороды для более ровного оттенка.</p></div><strong class="service-price">600 ₽</strong><span class="service-book" aria-hidden="true"><span class="calendar-icon"></span></span></a></li>
         <li id="strizhka-i-boroda"><a class="service-row" href="#contact"><div><h3 class="service-name">Стрижка и борода</h3><p class="service-description">Мужская стрижка, укладка, оформление бороды и бритьё за один визит.</p></div><strong class="service-price">2 200 ₽</strong><span class="service-book" aria-hidden="true"><span class="calendar-icon"></span></span></a></li>
       </ul>
-      <p class="service-help">Если сомневаетесь, какую услугу выбрать, свяжитесь со мной. Подскажу. <a class="text-link" data-booking="question" href="#contact">Задать вопрос</a></p>
+      <p class="service-help" data-scroll-reveal>Если сомневаетесь, какую услугу выбрать, свяжитесь со мной. Подскажу. <a class="text-link" data-booking="question" href="#contact">Задать вопрос</a></p>
     </section>
 
     <section class="master" id="barbers" aria-labelledby="master-title">
@@ -175,9 +177,13 @@
         <path class="shape-field" d="M-70 614C86 614 127 692 271 692C433 692 512 537 516 383C520 231 546 134 649 28C682-6 751-50 800-76H-70Z"/>
         <path class="shape-ribbon" d="M-67 666C53 633 193 749 347 661C492 578 476 429 513 293C542 184 601 129 736 76"/>
       </svg>
-      <div class="wrap split">
-        <figure class="master-photo offset-frame">
-          <img src="./viktoria-master.webp" alt="Редакционный портрет Виктории Серединой за рабочей стойкой" width="880" height="1100" loading="lazy" decoding="async">
+      <div class="wrap split" data-scroll-reveal>
+        <figure class="master-photo offset-frame" data-master-story>
+          <div class="master-photo-media">
+            <img src="./viktoria-master.webp" alt="Редакционный портрет Виктории Серединой за рабочей стойкой" width="880" height="1100" loading="lazy" decoding="async">
+            <img class="photo-wipe-next" src="./viktoria-master-second.webp" alt="" width="880" height="1100" decoding="async">
+            <span class="photo-wipe-rule" aria-hidden="true"></span>
+          </div>
         </figure>
         <div class="section-copy">
           <h2 id="master-title">Виктория Середина</h2>
@@ -193,11 +199,11 @@
         <path class="shape-field" d="M-75 248C120 48 292 21 476 105C632 176 682 309 877 256C995 224 1112 100 1280 73V615H-75Z"/>
         <path class="shape-ribbon" d="M-85 283C99 109 268 88 422 159C560 224 667 365 860 318C1023 278 1115 154 1261 149"/>
       </svg>
-      <div class="section-intro">
+      <div class="section-intro" data-scroll-reveal>
         <h2 id="gallery-title">Мои работы</h2>
         <p>Здесь мои мужские и детские стрижки и примеры оформления бороды. Если что-то понравится, пришлите мне фото при записи или покажите его на визите.</p>
       </div>
-      <div class="gallery-filters" hidden>
+      <div class="gallery-filters" data-scroll-reveal hidden>
         <div class="gallery-buttons" role="group" aria-label="Фильтр работ">
           <button type="button" data-filter="all" aria-pressed="true">Все работы</button>
           <button type="button" data-filter="men" aria-pressed="false">Мужские стрижки</button>
@@ -206,7 +212,7 @@
         </div>
         <span class="gallery-count" role="status">Показано: 9 из 9</span>
       </div>
-      <div class="works">
+      <div class="works" data-scroll-reveal>
         <figure class="work"><a class="work-link offset-frame" href="./assets/images/portfolio/work-1.webp"><span class="work-image-clip"><img src="./assets/images/portfolio/work-1-small.webp" alt="Стрижка с укладкой" width="480" height="600" loading="lazy"></span></a><figcaption>Стрижка с укладкой</figcaption></figure>
         <figure class="work"><a class="work-link offset-frame" href="./assets/images/portfolio/work-2.webp"><span class="work-image-clip"><img src="./assets/images/portfolio/work-2-small.webp" alt="Детская стрижка с короткими висками" width="480" height="600" loading="lazy"></span></a><figcaption>Детская стрижка с короткими висками</figcaption></figure>
         <figure class="work"><a class="work-link offset-frame" href="./assets/images/portfolio/work-3.webp"><span class="work-image-clip"><img src="./assets/images/portfolio/work-3-small.webp" alt="Стрижка с плавным переходом" width="480" height="640" loading="lazy"></span></a><figcaption>Стрижка с плавным переходом</figcaption></figure>
@@ -225,7 +231,7 @@
         <path class="shape-ribbon" d="M296 729C360 599 457 579 574 564C680 550 730 477 764 409C798 342 848 315 961 288"/>
       </svg>
       <div class="wrap section">
-        <div class="contact-grid">
+        <div class="contact-grid" data-scroll-reveal>
           <div class="section-copy">
             <h2 id="contact-title">Запись и адрес</h2>
             <p>Напишите мне в Telegram или MAX либо позвоните. Скажите, какая услуга нужна и когда вам удобно прийти. Я подскажу свободное время.</p>
@@ -256,7 +262,7 @@
       <path class="shape-field" d="M62 237C233 113 322 212 501 140C625 90 629 44 836-15V237Z"/>
       <path class="shape-ribbon" d="M277 251C395 188 510 210 614 150C693 104 742 80 841 66"/>
     </svg>
-    <div class="wrap footer-inner">
+    <div class="wrap footer-inner" data-scroll-reveal>
       <div><a class="brand" href="#hero">TheMan67</a><p>Барбершоп в Смоленске</p></div>
       <nav aria-label="Ссылки в подвале">
         <a href="https://t.me/theman6767" target="_blank" rel="noopener noreferrer">Telegram</a>
